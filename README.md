@@ -127,6 +127,10 @@
     tools/flash_domovoy.sh app domovoy_test && uv run --with pyserial python test/test_board.py; tools/flash_domovoy.sh app
     python3 test/test_wifi.py                                               # по настоящему Wi-Fi
 
+## Hugging Face
+
+`hf/` - описания и запуск модели на Python без платы, `tools/hf.py` собирает из них и весов готовые папки `build/hf/model` и `build/hf/dataset`.
+
 ## Ещё
 
 Как всё начиналось: [сказки stories260K и английская рыбка GuppyLM](docs/earlier.md), там же про ускорение движка.

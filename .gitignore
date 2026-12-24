@@ -13,3 +13,4 @@ __pycache__/
 backup/
 tools/restore_guppy.sh
 /backup.bin
+build/

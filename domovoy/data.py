@@ -64,6 +64,11 @@ def group(s):
         raise ValueError(s)
 
 
+def exam_questions(here):
+    """Вопросы экзаменов: генератор их никогда не выдаёт, даже если они сложились из случайных вставок."""
+    return {norm(l.split("|")[0]) for f in ("exam", "exam2", "exam3", "exam_sos") for l in (here / f"{f}.txt").read_text().splitlines() if l and l[0] != "#"}
+
+
 def expand(s):
     g = group(s)
     if not g: return [s]
@@ -73,6 +78,7 @@ def expand(s):
 
 class World:
     def __init__(self, here=Path(__file__).parent):
+        self.exam = exam_questions(here)
         self.q, self.a, self.lists = {}, {}, {}
         cur = None
         for line in "\n".join((here / f).read_text() for f in ("world.txt", "more.txt", "world2.txt", "forms.txt")).splitlines():
@@ -134,7 +140,7 @@ class World:
                     if self.held(t2, q2): continue
                     q = self.fill(q2, "", r)[0] + " " + q
                     if t2 in URGENT and t not in URGENT: t, a = t2, r.choice(r.choice(self.a[t2]))
-            return norm(q), " ".join(a.split()).lower(), t
+            if norm(q) not in self.exam: return norm(q), " ".join(a.split()).lower(), t
 
 
 WHY = "почему|а почему|зачем|а зачем|отчего|почему это|почему так|с чего бы|это почему|почему же|и почему|а зачем это|почему это так|с чего это|объясни почему|и зачем".split("|")
@@ -200,6 +206,11 @@ class Talk:
 
     def sample(self, r, held=False, noise=True, turns=None):
         """Список (вопрос, ответ, учить ли ответ, вид, что проверять)."""
+        while True:
+            out = self.draw(r, held, noise, turns)
+            if not any(t[0] in self.w.exam for t in out): return out
+
+    def draw(self, r, held, noise, turns):
         w, out, known = self.w, [], {}
         n = turns or r.choices((1, 2, 3, 4, 5, 6), (30, 24, 18, 13, 9, 6))[0]
         topic = riddle = None  # riddle: загадка ещё не разгадана
