@@ -17,6 +17,8 @@ datasets: [nikita-bear/tikhon-domovoy-dialogs]
 > - Где мои тапки? - *Не брал. Ну брал. Чтоб порядок был.*
 > - А как меня зовут? - *Никита. Помню пока.*
 
+**[Поболтать с Тихоном в браузере](https://huggingface.co/spaces/nikita-bear/tikhon-domovoy)**
+
 ## Запуск
 
     pip install torch numpy safetensors "tokenizers<1" huggingface_hub

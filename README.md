@@ -3,7 +3,7 @@
 <img src="docs/page.jpg" width="260" align="right" alt="Страница Тихона на телефоне">
 
 Русская языковая модель, обученная с нуля для платы без PSRAM. Живёт целиком на ESP32 (4 МБ flash, 520 КБ RAM): без облака,
-без внешней памяти. Ворчит, загадывает загадки, прячет тапки и помнит последние 3-4 реплики. Чат в браузере, по USB или через API.
+без внешней памяти. **[Поболтать с Тихоном в браузере](https://huggingface.co/spaces/nikita-bear/tikhon-domovoy)**. Ворчит, загадывает загадки, прячет тапки и помнит последние 3-4 реплики. Чат в браузере, по USB или через API.
 
 > **In English:** a 4M-parameter Russian language model trained from scratch, running entirely on a plain ESP32 (no PSRAM) at ~13 tokens/s.
 > 2-bit weights, 3-bit KV cache, 1.25 MB in flash. Includes the inference engine, web chat, OpenAI-style API, dataset generator, training code and weights.
