@@ -133,6 +133,11 @@
 
 `hf/` - описания и запуск модели на Python без платы, `tools/hf.py` собирает из них и весов готовые папки `build/hf/model` и `build/hf/dataset`.
 
+Демо в браузере: `tools/demo.sh` собирает движок в WebAssembly, а страницу делает из `web/index.html`, результат в `build/hf/demo`.
+
+    tools/demo.sh && python3 -m http.server -d build/hf/demo 8125
+    c++ -std=c++17 -O2 src/guppy.cpp host/guppy_main.cpp -o /tmp/g && node test/test_demo.mjs /tmp/g   # ответы как у движка на Mac
+
 ## Ещё
 
 Как всё начиналось: [сказки stories260K и английская рыбка GuppyLM](docs/earlier.md), там же про ускорение движка.
