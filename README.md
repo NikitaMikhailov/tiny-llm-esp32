@@ -129,6 +129,8 @@
 
 ## Hugging Face
 
+Модель: [nikita-bear/tikhon-domovoy-4m](https://huggingface.co/nikita-bear/tikhon-domovoy-4m), датасет: [nikita-bear/tikhon-domovoy-dialogs](https://huggingface.co/datasets/nikita-bear/tikhon-domovoy-dialogs).
+
 `hf/` - описания и запуск модели на Python без платы, `tools/hf.py` собирает из них и весов готовые папки `build/hf/model` и `build/hf/dataset`.
 
 ## Ещё

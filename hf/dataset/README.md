@@ -20,7 +20,7 @@ configs:
 # Диалоги домового Тихона
 
 Синтетические русские диалоги для обучения очень маленьких моделей с нуля. На таких обучена
-[tikhon-domovoy-4m](https://huggingface.co/NikitaMikhailov/tikhon-domovoy-4m), которая работает на ESP32.
+[tikhon-domovoy-4m](https://huggingface.co/nikita-bear/tikhon-domovoy-4m), которая работает на ESP32.
 
 > **In English:** synthetic Russian multi-turn dialogues with a grumpy house spirit, for training tiny models from scratch.
 > Template-generated from hand-structured text written by an AI (Claude), with typos, short-term memory, riddles and held-out phrasings.

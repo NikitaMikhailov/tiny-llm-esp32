@@ -3,7 +3,7 @@ language: [ru]
 license: mit
 pipeline_tag: text-generation
 tags: [esp32, tinyml, microcontroller, quantization, from-scratch, conversational]
-datasets: [NikitaMikhailov/tikhon-domovoy-dialogs]
+datasets: [nikita-bear/tikhon-domovoy-dialogs]
 ---
 # Домовой Тихон, 4M
 
@@ -20,7 +20,7 @@ datasets: [NikitaMikhailov/tikhon-domovoy-dialogs]
 ## Запуск
 
     pip install torch numpy safetensors "tokenizers<1" huggingface_hub
-    hf download NikitaMikhailov/tikhon-domovoy-4m --local-dir tikhon && cd tikhon
+    hf download nikita-bear/tikhon-domovoy-4m --local-dir tikhon && cd tikhon
     python tikhon.py
 
 На плату: [NikitaMikhailov/tiny-llm-esp32](https://github.com/NikitaMikhailov/tiny-llm-esp32), там прошивка, страница чата, API и обучение.

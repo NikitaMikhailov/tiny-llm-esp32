@@ -8,7 +8,7 @@ import torch, torch.nn.functional as F
 from safetensors.torch import load_file
 from tokenizers import Tokenizer
 
-REPO = "NikitaMikhailov/tikhon-domovoy-4m"
+REPO = "nikita-bear/tikhon-domovoy-4m"
 ASK, ROOM = 48, 36                 # столько последних токенов вопроса он слышит; столько места держим под ответ
 STEP = {4: .4979, 8: .2930}        # шаг сетки относительно rms строки
 
