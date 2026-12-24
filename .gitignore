@@ -1,0 +1,15 @@
+# чужие веса и всё, что собирается заново
+model/*
+!model/domovoy.bin
+src/model_data.h
+src/page.h
+.pio/
+.venv/
+runs/
+/llm
+__pycache__/
+.DS_Store
+# копии платы: в них могут быть пароли Wi-Fi
+backup/
+tools/restore_guppy.sh
+/backup.bin

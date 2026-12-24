@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Домовой Тихон</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23294a8e'/><path d='M6 15c3 16 17 16 20 0z' fill='%23dfe5ee'/><path d='M5 15C7 3 25 3 27 15z' fill='%23855a34'/><circle cx='12' cy='17' r='2.4' fill='%2316213a'/><circle cx='20' cy='17' r='2.4' fill='%2316213a'/></svg>">
+<style>
+:root{--mask:#2f55a4;--mask2:#203f82;--trace:#4a74c6;--gold:#e3b04b;--tin:#dfe5ee;--tin2:#b4bfd0;--ink:#16213a;--soft:#53617f;--act:#b3242f;--room:#f3f6fb;--mine:#dde6f5;--line:#7d92bd;--on:#fff;
+font:17px/1.45 "PT Sans","Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--room)}
+@media(prefers-color-scheme:dark){:root{--mask:#1f3c7c;--mask2:#142a5b;--trace:#33589f;--tin:#c3ccda;--tin2:#8c98ad;--ink:#e6ecf8;--soft:#a3b1cf;--act:#ff8d85;--room:#101a33;--mine:#22355f;--line:#5a72a6;--on:#101a33}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.house{position:relative;flex:none;height:min(38dvh,330px);background:linear-gradient(var(--mask),var(--mask2));overflow:hidden;color:#fff}
+.house>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(18px,calc(50% - 360px)) 0}
+h1{margin:0;font:700 28px/1.1 "PT Serif",Georgia,serif}
+.links{display:flex;gap:18px}
+.state{margin:3px 0 0;font-size:15px}
+.quiet{border:0;background:none;padding:8px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;white-space:nowrap}
+#who{transform:translate(-50px,14px) rotate(9deg);transform-box:view-box;transform-origin:500px 232px;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+#who.hide{transform:translate(-112px,20px)}
+#who.think,#who.talk{transform:translate(8px,0)}
+.lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5.3s infinite}
+.look{transition:transform .4s}
+#who .look{transform:translate(2px,2px)}
+#who.think .look{transform:translate(-3px,-5px)}
+.beard{transform-box:fill-box;transform-origin:50% 0}
+#who.talk .beard{animation:chew .24s ease-in-out infinite alternate}
+.brow{transform-box:fill-box;transition:transform .3s}
+#who.think .brow{transform:translateY(-5px)}
+#who.talk .brow{transform:translateY(2px) rotate(-4deg)}
+.fire{transform-box:fill-box;transform-origin:50% 100%;animation:fire 1.7s ease-in-out infinite alternate}
+#led{fill:#5d2430}#led.on{fill:#ff5a4d}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+@keyframes chew{from{transform:scaleY(1)}to{transform:scaleY(1.09) scaleX(.97)}}
+@keyframes fire{from{transform:scaleY(.86)}to{transform:scaleY(1.1)}}
+
+main{flex:1;overflow-y:auto;padding:22px max(18px,calc(50% - 360px))}
+.you{margin:0 0 6px auto;width:fit-content;max-width:80%;padding:8px 15px;background:var(--mine);border-radius:14px 14px 3px 14px;overflow-wrap:anywhere}
+.he{margin:0 0 26px;font:700 24px/1.32 "PT Serif",Georgia,serif;max-width:30ch;min-height:1.3em;overflow-wrap:anywhere;text-wrap:pretty}
+.he.err{font:inherit;color:var(--act);max-width:46ch}
+.hello{margin:0 0 14px;max-width:46ch}
+.ask{display:flex;flex-wrap:wrap;gap:8px}
+.ask button{border:1.5px solid var(--line);background:none;border-radius:99px;padding:7px 15px}
+.ask button:hover{background:var(--mine)}
+form.say{flex:none;display:flex;gap:10px;padding:10px max(18px,calc(50% - 360px)) max(16px,env(safe-area-inset-bottom))}
+input[type=text],input[type=password]{width:100%;min-width:0;border:2px solid var(--line);background:transparent;border-radius:14px;padding:11px 15px}
+input:focus-visible{outline-offset:-2px}
+::placeholder{color:var(--soft);opacity:1}
+.go{border:0;border-radius:14px;padding:12px 20px;font-weight:700;background:var(--act);color:var(--on);white-space:nowrap}
+.go:disabled{opacity:.5;cursor:default}
+
+dialog{border:0;border-radius:18px;padding:24px;width:min(460px,calc(100vw - 28px));max-height:88dvh;overflow:auto;background:var(--room);color:var(--ink)}
+dialog::backdrop{background:#0a1330b0}
+h2{margin:0 0 14px;font-size:22px;line-height:1.2}
+h3{margin:24px 0 6px;font-size:17px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:0}
+dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+p{margin:0 0 10px}.note{color:var(--soft);font-size:15px}
+input[type=range]{width:100%;accent-color:var(--act)}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
+code{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;display:block;padding:9px 12px;background:var(--mine);border-radius:10px;overflow-wrap:anywhere;user-select:all}
+label{display:block;margin:14px 0 5px;font-weight:600}
+.nets{display:grid;gap:2px;margin:0 0 6px;max-height:34dvh;overflow:auto}
+.nets button{display:flex;justify-content:space-between;gap:12px;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px}
+.nets button:hover{background:var(--mine)}.nets [aria-pressed=true]{background:var(--mine);font-weight:700}
+.nets span{color:var(--soft);font-weight:400;white-space:nowrap}
+.row{display:flex;gap:18px;align-items:center;margin-top:20px}
+@media(max-width:600px){.house>svg{top:auto;bottom:0;height:80%;overflow:visible;transform:translateX(-34px)}}
+@media(max-height:520px){.house{height:130px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+
+<header class="house">
+  <div class="top">
+    <div><h1>Тихон</h1><p class="state" id="state" role="status">Ищу плату…</p></div>
+    <div class="links"><button class="quiet" id="fresh" type="button" hidden>Начать заново</button><button class="quiet" id="more" type="button">О плате</button></div>
+  </div>
+  <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="none" stroke="var(--trace)" stroke-width="5" stroke-linejoin="round">
+      <path d="M-20 96h150l34 34h92M-20 112h143l34 34h99M-20 128h136l34 34h106M820 84H664l-40 40h-60M820 100H671l-40 40h-67M190 260v-50l30-30M640 260v-58l-34-34"/></g>
+    <g fill="var(--mask2)" stroke="var(--gold)" stroke-width="4"><circle cx="190" cy="206" r="6"/><circle cx="640" cy="198" r="6"/><circle cx="560" cy="124" r="6"/><circle cx="560" cy="140" r="6"/></g>
+    <g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"><path d="M800 0 700 42M800 0 742 78M800 0 780 96M800 0 676 6M718 4q2 16 13 25 5 14 26 26 9 10 27 14M750 2q0 9 9 15 3 9 15 16 6 6 14 7"/></g>
+    <g><path d="M94 170h54v62H94z" fill="#35302f"/><path d="M94 170h14v62H94z" fill="var(--tin2)"/><ellipse cx="121" cy="170" rx="27" ry="8" fill="var(--tin)"/><path d="M108 168l26 4M121 163v14" stroke="var(--tin2)" stroke-width="2"/></g>
+    <g><path d="M676 150h64v82h-64z" fill="#3a3432"/><path d="M724 150h16v82h-16z" fill="var(--tin2)"/><ellipse cx="708" cy="150" rx="32" ry="9" fill="var(--tin)"/><path d="M692 148l32 4M708 142v16" stroke="var(--tin2)" stroke-width="2"/></g>
+    <path d="M-10 232h820v40H-10z" fill="var(--gold)"/><path d="M-10 232h820v5H-10z" fill="#fff" opacity=".35"/>
+    <path d="M70 237v30M178 237v30M300 237v30M418 237v30M540 237v30M655 237v30M760 237v30" stroke="#a87820" stroke-width="2"/>
+
+    <g id="who">
+      <path d="M452 236c-4-50 14-84 48-84s54 34 50 84z" fill="#b3242f"/>
+      <path d="M522 206h17v18h-17z" fill="#e3b04b"/><path d="M520 209l5-5M537 226l5-5M519 222l5 5" stroke="#16213a" stroke-width="2"/>
+      <path d="M543 178c16 8 21 26 13 42" fill="none" stroke="#b3242f" stroke-width="17" stroke-linecap="round"/><circle cx="555" cy="224" r="9" fill="#eab48e"/>
+      <path d="M466 230c-9 0-15 3-16 8h32v-8zM534 230c9 0 15 3 16 8h-32v-8z" fill="#5b3b22"/>
+      <path d="M461 118c-10-5-17 0-15 9s10 12 17 9zM539 118c10-5 17 0 15 9s-10 12-17 9z" fill="#eab48e"/>
+      <path d="M460 112c0-26 80-26 80 0v22c0 20-18 30-40 30s-40-10-40-30z" fill="#eab48e"/>
+      <path class="beard" d="M458 126c8 8 20 6 28 4 8 6 20 6 28 0 8 2 20 4 28-4 8 26 2 52-10 66-6-2-7-3-8-6-3 12-13 24-24 30-11-6-21-18-24-30-1 3-2 4-8 6-12-14-18-40-10-66z" fill="#dfe5ee"/>
+      <path d="M477 146c0 16 3 28 8 38M500 150v46M523 146c0 16-3 28-8 38" fill="none" stroke="#aab6c9" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="481" cy="111" r="12" fill="#fff"/><circle cx="519" cy="111" r="12" fill="#fff"/>
+      <g class="look" fill="#16213a"><circle cx="481" cy="111" r="5.6"/><circle cx="519" cy="111" r="5.6"/></g>
+      <path class="lid" d="M468 98h26v26h-26zM506 98h26v26h-26z" fill="#eab48e"/>
+      <ellipse cx="500" cy="126" rx="10" ry="8.5" fill="#d98a66"/>
+      <path class="brow" d="M465 101c4-9 18-11 29-3-9 1-19 2-29 3zM535 101c-4-9-18-11-29-3 9 1 19 2 29 3z" fill="#dfe5ee" stroke="#aab6c9" stroke-width="1.5"/>
+      <path d="M498 62c-2-8 2-14 8-18l5 4c-4 4-6 8-5 14z" fill="#5b3b22"/>
+      <path d="M452 96c-2-46 98-46 96 0-30-10-66-10-96 0z" fill="#855a34"/>
+      <path d="M461 82l18 7M474 69l24 19M496 61l26 26M520 65l19 18M540 82l-18 6M526 68l-24 20M504 61l-26 26M480 66l-19 18" stroke="#5b3b22" stroke-width="2"/>
+      <path d="M450 97c30-11 70-11 100 0 1 5 0 8-2 9-30-9-66-9-96 0-2-1-3-4-2-9z" fill="#a87546"/>
+    </g>
+
+    <path d="M322 122V92h24V72h-24V50h42v72M364 50h-1" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linejoin="round"/>
+    <g stroke="var(--gold)" stroke-width="7"><path d="M286 138h12M286 154h12M286 170h12M286 186h12M286 202h12M446 138h12M446 154h12M446 170h12M446 186h12M446 202h12"/></g>
+    <rect x="296" y="118" width="152" height="116" rx="7" fill="#1c2436"/>
+    <rect x="304" y="126" width="136" height="108" rx="5" fill="var(--tin)"/><path d="M304 131a5 5 0 0 1 5-5h126a5 5 0 0 1 5 5v5H304z" fill="#fff" opacity=".6"/>
+    <path d="M336 234v-34c0-46 72-46 72 0v34z" fill="var(--tin2)"/><path d="M344 234v-32c0-36 56-36 56 0v32z" fill="#2a1418"/>
+    <g class="fire"><path d="M352 234c-4-18 8-22 8-36 8 6 8 14 12 18 2-8 4-12 10-18 0 14 14 18 10 36z" fill="#ff8a3c"/><path d="M362 234c-2-10 6-12 8-20 6 6 12 10 10 20z" fill="#ffd36b"/></g>
+    <circle cx="426" cy="148" r="6" id="led"/>
+    <g id="hand" fill="#eab48e"><rect x="434" y="176" width="17" height="8" rx="4"/><rect x="433" y="185" width="18" height="8" rx="4"/><rect x="434" y="194" width="17" height="8" rx="4"/></g>
+    <g><path d="M232 246c0-10 8-13 20-13h22c6 0 8 13 0 13z" fill="#b3242f"/><path d="M250 233c2 7 10 9 24 7 5-3 4-7 0-7z" fill="#7d1720"/><circle cx="237" cy="239" r="5" fill="#fff"/></g>
+    <g><ellipse cx="592" cy="243" rx="30" ry="8" fill="var(--tin2)"/><ellipse cx="592" cy="240" rx="30" ry="7" fill="var(--tin)"/><ellipse cx="592" cy="240" rx="21" ry="4.4" fill="#fff"/></g>
+  </svg>
+</header>
+
+<main id="log" aria-live="polite">
+  <div id="empty">
+    <p class="hello">Домовой Тихон целиком живёт на плате ESP32, без интернета и облаков. Говорит коротко, ворчит охотно и помнит только последние несколько реплик.</p>
+    <div class="ask"><button>Где мои тапки?</button><button>Хочешь молока?</button><button>Кто там скрипит?</button><button>Расскажи сказку</button></div>
+  </div>
+</main>
+<form class="say" id="say"><input type="text" id="q" maxlength="180" autocomplete="off" enterkeyhint="send" placeholder="Скажи что-нибудь" aria-label="Сообщение домовому"><button class="go" id="send">Спросить</button></form>
+
+<dialog id="about" aria-labelledby="ah">
+  <h2 id="ah">О плате</h2>
+  <dl id="facts"></dl>
+  <h3><label for="temp" style="margin:0">Фантазия</label></h3>
+  <input type="range" id="temp" min="0" max="1.4" step="0.1">
+  <div class="ends"><span>Всегда один ответ</span><span>Бессмыслица</span></div>
+  <h3>Подключить другое приложение</h3>
+  <p class="note">Подойдёт любое, где можно указать свой адрес, совместимый с OpenAI. Модель называется domovoy, ключ любой.</p>
+  <code id="api"></code>
+  <div class="row"><button class="go" type="button" data-close>Закрыть</button><button class="quiet" type="button" id="towifi" hidden>Настроить Wi-Fi</button></div>
+</dialog>
+
+<dialog id="wifi" aria-labelledby="wh">
+  <h2 id="wh">Домашний Wi-Fi</h2>
+  <form id="wform">
+    <p class="note">После подключения с домовым сможет говорить любое устройство в вашей сети. Плата видит только сети 2,4 ГГц.</p>
+    <div class="nets" id="nets"></div>
+    <button class="quiet" type="button" id="rescan">Искать ещё раз</button>
+    <label for="ssid">Имя сети</label><input type="text" id="ssid" maxlength="32" autocomplete="off" autocapitalize="off" required>
+    <label for="pw">Пароль</label><input type="password" id="pw" maxlength="63" autocomplete="off">
+    <p id="wmsg" role="status" style="margin:14px 0 0"></p>
+    <div class="row"><button class="go" id="wgo">Подключить</button><button class="quiet" type="button" data-close>Не сейчас</button></div>
+  </form>
+  <div id="wdone" hidden><p>Плата подключилась к сети <b id="wnet"></b>. Вернитесь в неё на своём устройстве и откройте:</p><code id="wurl"></code><p class="note" style="margin-top:10px">Если адрес не открывается:</p><code id="wip"></code></div>
+</dialog>
+
+<script>
+const $=i=>document.getElementById(i),who=$('who'),log=$('log');
+let st=null,busy=false,offered=false,talk=[]; // talk: прошлые реплики, плата сама их не хранит
+const n1=x=>x.toFixed(1).replace('.',',');
+const state=t=>$('state').textContent=t;
+const idle=()=>state(!st?'Плата не отвечает':'Сидит за микросхемой, слушает');
+
+// Без дела то выглядывает, то прячется за микросхему
+let gone;
+setInterval(()=>{if(!busy&&!document.hidden){who.classList.add('hide');clearTimeout(gone);gone=setTimeout(()=>who.classList.remove('hide'),1500+Math.random()*2500)}},11000);
+function mood(m){clearTimeout(gone);who.classList.remove('think','talk','hide');if(m)who.classList.add(m);$('hand').style.opacity=m?0:1}
+
+const errs={'question is too long':'Слишком длинно, домовой столько не удержит. Спросите короче.','busy, try again':'Тихон отвечает другим. Спросите ещё раз через несколько секунд.'};
+function add(c,t){const p=document.createElement('p');p.className=c;p.textContent=t;log.append(p);log.scrollTop=log.scrollHeight;return p}
+async function ask(q){
+  if(busy||!q.trim())return;
+  $('empty').hidden=true;
+  busy=true;$('send').disabled=true;
+  add('you',q);const p=add('he','');
+  state('Слушает…');mood('think');
+  let speed=0,dog;const ac=new AbortController,wait=s=>{clearTimeout(dog);dog=setTimeout(()=>ac.abort(),s*1000)};
+  wait(60); // the queue can be two questions long
+  try{
+    const r=await fetch('/v1/chat/completions',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'domovoy',stream:true,temperature:+$('temp').value,messages:[...talk.slice(-10),{role:'user',content:q}]})});
+    if(!r.ok)throw Error((await r.json()).error.message);
+    const rd=r.body.getReader(),d=new TextDecoder;let buf='',end=false;
+    for(;;){
+      const {done,value}=await rd.read();if(done)break;wait(18);
+      buf+=d.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n\n'))>=0){
+        const l=buf.slice(6,i);buf=buf.slice(i+2);
+        if(l=='[DONE]'){end=true;continue}
+        const j=JSON.parse(l),t=j.choices[0].delta.content;
+        if(t){if(!p.textContent){state('Ворчит…');mood('talk')}p.textContent+=t;log.scrollTop=log.scrollHeight}
+        if(j.timings)speed=j.timings.predicted_per_second;
+      }
+    }
+    if(!end)throw Error('cut');
+    if(!p.textContent)p.textContent='…';
+    else talk.push({role:'user',content:q},{role:'assistant',content:p.textContent});
+    $('fresh').hidden=false;
+  }catch(e){
+    const m=errs[e.message]||'Связь с платой пропала. Проверьте, что она включена и вы в одной сети, и спросите ещё раз.';
+    if(p.textContent)add('he err',m);else{p.className='he err';p.textContent=m}
+  }
+  clearTimeout(dog);busy=false;$('send').disabled=false;mood();
+  if(speed)state(`Ответил, ${n1(speed)} токена в секунду`);else idle();
+  if(matchMedia('(hover:hover)').matches)$('q').focus();
+}
+$('fresh').onclick=()=>{if(busy)return;talk=[];for(const p of log.querySelectorAll(':scope>p'))p.remove();$('empty').hidden=false;$('fresh').hidden=true;idle();$('q').focus()};
+$('say').onsubmit=e=>{e.preventDefault();const q=$('q').value;if(!busy&&q.trim()){$('q').value='';ask(q)}};
+// каждый раз другие подсказки
+{const all=['Где мои тапки?','Хочешь молока?','Кто там скрипит?','Расскажи сказку','Загадай загадку','Погадай мне','Кто съел колбасу?','Сыграем в прятки?','Что у тебя в сундуке?','Паук в углу','Соседи шумят','Скажи примету','Как задобрить домового?','Мне лень','Ты знаешь Кузю?','Что подарить маме?'];
+document.querySelectorAll('#empty .ask button').forEach(b=>b.textContent=all.splice(Math.random()*all.length|0,1)[0])}
+$('empty').onclick=e=>{if(e.target.tagName=='BUTTON')ask(e.target.textContent)};
+
+try{$('temp').value=localStorage.temp||.5}catch{$('temp').value=.5}
+$('temp').onchange=()=>{try{localStorage.temp=$('temp').value}catch{}};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+
+function facts(){
+  const f=[];
+  if(st){
+    f.push(['Модель','своя, 4,0 млн параметров'],['Размер',n1(st.model_bytes/1e6)+' МБ'],['Помнит',`${st.context} токенов, это 3–4 реплики`],['Свободно RAM',Math.round(st.heap/1024)+' КБ']);
+    if(st.tok_s)f.push(['Скорость',n1(st.tok_s)+' токена/с']);
+    f.push(['Wi-Fi',st.wifi=='online'?`${st.ssid}, ${st.rssi} дБм`:'своя сеть платы']);
+    if(st.wifi=='online')f.push(['Адрес',st.ip]);
+    const m=Math.floor(st.uptime/60);f.push(['Работает',m<60?m+' мин':Math.floor(m/60)+' ч '+m%60+' мин']);
+  }
+  $('facts').replaceChildren(...f.flatMap(([a,b])=>{const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;return[x,y]}));
+  $('towifi').hidden=!st||!st.setup;
+}
+async function poll(){
+  try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});st=await r.json()}catch{st=null}
+  $('led').classList.toggle('on',!!st);
+  if(!busy&&!$('state').textContent.startsWith('Ответил')||!st)if(!busy)idle();
+  if($('about').open)facts();
+  if(st&&st.setup&&st.wifi!='online'&&!offered){offered=true;openWifi()}
+}
+$('more').onclick=async()=>{facts();$('api').textContent=location.origin+'/v1';$('about').showModal();if(!busy)await poll()};
+
+async function scan(){
+  $('nets').textContent='Ищу сети…';$('rescan').disabled=true;
+  try{
+    const a=await(await fetch('/api/networks')).json();a.sort((x,y)=>y.rssi-x.rssi);
+    $('nets').replaceChildren(...a.map(w=>{const b=document.createElement('button'),s=document.createElement('span');b.type='button';b.textContent=w.ssid;s.textContent=w.rssi>-60?'хороший сигнал':w.rssi>-75?'средний':'слабый';b.append(s);
+      b.onclick=()=>{for(const c of $('nets').children)c.setAttribute('aria-pressed',c==b);$('ssid').value=w.ssid;$('pw').focus()};return b}));
+    if(!a.length)$('nets').textContent='Сетей не видно. Поднесите плату ближе к роутеру.';
+  }catch{$('nets').textContent='Поиск не удался. Впишите имя сети вручную.'}
+  $('rescan').disabled=false;
+}
+function openWifi(){$('about').close();$('wform').hidden=false;$('wdone').hidden=true;$('wmsg').textContent='';$('wifi').showModal();scan()}
+$('towifi').onclick=openWifi;$('rescan').onclick=scan;
+$('wform').onsubmit=async e=>{
+  e.preventDefault();const pw=$('pw').value,say=t=>$('wmsg').textContent=t;
+  if(pw&&pw.length<8)return say('В пароле Wi-Fi не меньше 8 символов.');
+  $('wgo').disabled=true;say('Подключаюсь. Это займёт до 30 секунд…');
+  let s=null;
+  try{
+    const r=await fetch('/api/wifi',{method:'POST',body:JSON.stringify({ssid:$('ssid').value,password:pw})});
+    if(!r.ok)throw 0;
+    for(let i=0;i<24;i++){
+      await new Promise(r=>setTimeout(r,1500));
+      try{s=await(await fetch('/api/status',{signal:AbortSignal.timeout(3000)})).json()}catch{continue}
+      if(s.wifi!='joining')break;
+    }
+  }catch{}
+  $('wgo').disabled=false;
+  if(s&&s.wifi=='online'){st=s;$('pw').value='';$('wform').hidden=true;$('wdone').hidden=false;$('wnet').textContent=s.ssid;$('wurl').textContent='http://domovoy.local';$('wip').textContent='http://'+s.ip}
+  else if(!s)say('Связь с платой пропала. Проверьте, что вы всё ещё в сети Domovoy, и попробуйте снова.');
+  else say(s.reason=='password'?'Пароль не подошёл. Проверьте и попробуйте снова.':s.reason=='not_found'?'Плата не видит эту сеть. Возможно, она работает только на 5 ГГц.':'Не получилось подключиться. Попробуйте снова.');
+};
+poll();setInterval(()=>{if(!busy&&!document.hidden&&!$('wifi').open)poll()},10000);
+</script>
