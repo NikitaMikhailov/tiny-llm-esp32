@@ -24,6 +24,7 @@ void web_forget();
 void web_drop();
 #endif           // забыть домашнюю сеть и перезагрузиться
 void web_print_status(Print &out);
+void web_note(char *b, size_t cap);  // что показать на экране: как подключиться или где Тихон живёт; "" - нечего
 #ifdef SELFTEST
 void web_selftest(const char *request, Print &out);  // "GET /путь" или "POST /путь {json}"
 #endif

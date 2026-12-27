@@ -4,11 +4,12 @@
 
 #include "guppy.h"
 #include "link.h"
+#include "screen.h"
 #include "speech.h"
 #include "web.h"
 
 static Guppy g;
-static const size_t kReserve = 56000;  // столько RAM оставляем Wi-Fi и серверу на работу
+static const size_t kReserve = 51500;  // столько RAM оставляем Wi-Fi и серверу на работу
 static float temperature = 0.5f;
 static int *tokens;
 
@@ -26,6 +27,7 @@ static void worker_task(void *) {
 }
 
 static void both_cores(Guppy::Job fn, void *arg) {
+  if (screen_address()) screen_tick();  // пока Тихон думает, огонь горит
   job = fn; job_arg = arg;
   boss = xTaskGetCurrentTaskHandle();
   xTaskNotifyGive(worker);
@@ -41,11 +43,13 @@ static bool generate(const History &h, const char *q, float temp, Stats &st, Sta
   const int n = st.prompt = g.encodeTalk(h, q, tokens, g.context() - (g.russian() ? Guppy::kRoom : 16));
   if (n < 0) return false;
   if (!start()) return true;
+  stove.think();
   const uint32_t t0 = millis();
   float *l = g.prompt(tokens, n);
   const uint32_t t1 = millis();
   bool first = true;
   Speech speech;
+  auto both = [&](const char *s, int k) { stove.say(s, k); return emit(s, k); };
   st.cut = true;
   for (int pos = n;; pos++) {
     const int tok = g.sample(l, temp, 50);
@@ -55,11 +59,13 @@ static bool generate(const History &h, const char *q, float temp, Stats &st, Sta
     const char *s = g.text(tok, &len);
     if (first && len && *s == ' ') { s++; len--; }
     first = false;
-    if (len && !(g.russian() ? speech.feed(s, len, emit) : emit(s, len))) break;
+    if (len && !(g.russian() ? speech.feed(s, len, both) : emit(s, len))) break;
     if (pos >= g.context()) break;
+    if (screen_address()) screen_tick();
     l = g.forward(&tok, 1, pos);
     delay(1);
   }
+  stove.done(millis());
   st.read_ms = t1 - t0;
   if (st.made > 1) board.tok_s = st.tok_s = (st.made - 1) * 1000.0f / max<uint32_t>(1, millis() - t1);
   return true;
@@ -102,6 +108,10 @@ static void handle(String &line) {
     io.printf("temp=%.2f\n", temperature);
   } else if (line == "/new") { usb_talk.clear(); io.println("Начинаем сначала"); }
   else if (line == "/wifi") web_print_status(io);
+  else if (line == "/screen") {
+    if (screen_address()) io.printf("Экран найден: адрес 0x%02X%s\n", screen_address(), screen_swapped() ? ", SDA и SCL перепутаны, но так тоже работает" : "");
+    else io.println("Экрана нет. VCC - 3V3, GND - GND, SDA - D21, SCL - D22");
+  }
 #ifdef SELFTEST
   else if (line == "/drop") web_drop();
   else if (line == "/bench") bench(model_words);
@@ -111,7 +121,7 @@ static void handle(String &line) {
   }
 #endif
   else if (line == "/forget") { io.println("Забываю домашний Wi-Fi, перезагружаюсь"); web_forget(); }
-  else if (line.startsWith("/")) io.println("/new, /temp 0..2, /wifi, /forget");
+  else if (line.startsWith("/")) io.println("/new, /temp 0..2, /wifi, /screen, /forget");
   else answer(line.c_str());
 }
 
@@ -126,6 +136,7 @@ void setup() {
   delay(300);
   pinMode(0, INPUT_PULLUP);
   if (!web_wifi_begin()) halt("Wi-Fi failed");
+  screen_begin();
   io.printf("\nFree heap with Wi-Fi: %u + %u words-only, largest %u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
             (unsigned)(heap_caps_get_free_size(MALLOC_CAP_32BIT) - heap_caps_get_free_size(MALLOC_CAP_8BIT)),
             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
@@ -171,6 +182,14 @@ void loop() {
   }
   if (WebJob *j = web_next_job()) answer(j);
   web_loop();
+  static uint32_t noted;
+  if (millis() - noted > 500) {
+    char b[112];
+    web_note(b, sizeof(b));
+    stove.note(b);
+    noted = millis();
+  }
+  screen_tick();
   // Кнопка BOOT, 3 секунды: забыть домашнюю сеть
   static uint32_t pressed;
   if (digitalRead(0)) pressed = millis();

@@ -9,6 +9,7 @@
 
 #include "dns.h"
 #include "page.h"
+#include "screen.h"
 #include "web.h"
 
 BoardInfo board;
@@ -178,6 +179,17 @@ void web_print_status(Print &out) {
              (unsigned long)ap_joins);
 }
 
+void web_note(char *b, size_t cap) {
+  static uint32_t home_at;  // адрес показываем первые 20 секунд после подключения
+  if (!connected) home_at = 0;
+  else if (!home_at) home_at = millis() | 1;
+  *b = 0;
+  if (trying) snprintf(b, cap, "Стучусь\nв домашнюю сеть");
+  else if (ap_on && !connected) snprintf(b, cap, "Подключись к сети\n%s\nпароль %s\nи открой\n192.168.4.1", ap_ssid, ap_pass);
+  else if (connected && millis() - home_at < 20000)
+    snprintf(b, cap, "Я дома!\ndomovoy.local\n" IPSTR, IP2STR((const esp_ip4_addr_t *)&sta_ip));
+}
+
 // domovoy.local и DNS в сети платы
 static void names_task(void *) {
   static uint8_t in[300], out[300];
@@ -284,7 +296,7 @@ static esp_err_t get_page(httpd_req_t *r) {
 }
 
 static esp_err_t get_status(httpd_req_t *r) {
-  char b[420], name[80];
+  char b[450], name[80];
   wifi_ap_record_t ap;
   const bool a = from_ap(r);
   const int rssi = connected && esp_wifi_sta_get_ap_info(&ap) == ESP_OK ? ap.rssi : 0;
@@ -295,10 +307,10 @@ static esp_err_t get_status(httpd_req_t *r) {
   const bool wrong = f == WIFI_REASON_AUTH_FAIL || f == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || f == WIFI_REASON_HANDSHAKE_TIMEOUT;
   snprintf(b, sizeof(b),
            "{\"setup\":%s,\"wifi\":\"%s\",\"reason\":\"%s\",\"ssid\":\"%s\",\"ip\":\"" IPSTR "\",\"rssi\":%d,\"heap\":%u,"
-           "\"context\":%d,\"model_bytes\":%u,\"tok_s\":%.1f,\"uptime\":%lu,\"waiting\":%u,\"start\":\"%s\"}",
+           "\"context\":%d,\"model_bytes\":%u,\"tok_s\":%.1f,\"uptime\":%lu,\"waiting\":%u,\"screen\":%s,\"start\":\"%s\"}",
            a ? "true" : "false", st, wrong ? "password" : f == WIFI_REASON_NO_AP_FOUND ? "not_found" : f ? "other" : "", name,
            IP2STR((const esp_ip4_addr_t *)&sta_ip), rssi, (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT), board.context,
-           board.model_bytes, board.tok_s, (unsigned long)(millis() / 1000), (unsigned)uxQueueMessagesWaiting(jobs),
+           board.model_bytes, board.tok_s, (unsigned long)(millis() / 1000), (unsigned)uxQueueMessagesWaiting(jobs), screen_address() ? "true" : "false",
            why == ESP_RST_POWERON ? "power" : why == ESP_RST_BROWNOUT ? "brownout" : why == ESP_RST_SW ? "restart" : "crash");  // brownout: просело питание
   httpd_resp_set_type(r, "application/json");
   httpd_resp_set_hdr(r, "Cache-Control", "no-store");
