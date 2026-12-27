@@ -67,7 +67,7 @@ class Stove {
     uint8_t b[W];
     for (int p = 0; p < H / 8; p++) {
       memset(b, 0, W);
-      if (fire) fire_page(b, p, now);
+      if (fire) fire_page(b, p);
       else if (noting) text_page(b, p, note_, 0, lines_, true);
       else text_page(b, p, text_, top_, lines_, false);
       int x0 = 0, x1 = W;
@@ -153,52 +153,50 @@ class Stove {
     }
   }
 
-  // Высота языков пламени в каждом столбце
+  // Огонь продолжает печатное пламя под окном: тот же контур в том же масштабе (0,17 мм в точке), только поднят и шевелится.
+  // Кривая идёт из прошлой точки через (mx, my) в (x, y); y считается от низа экрана, tip - кончик языка.
+  struct Point { float mx, my, x, y; uint8_t tip; };
+
   void flames(uint32_t now) {
-    const int t = now / 24, tall = mode_ == kThink ? 56 : 40;
+    static const Point kFlame[] = {
+        {0, 0, -10.3f, -29.5f, 0},
+        {-9.0f, -11.8f, 3.1f, 29.5f, 1},
+        {15.8f, 14.8f, 23.4f, 3.0f, 0},
+        {33.6f, 20.7f, 36.1f, 43.7f, 1},
+        {53.9f, 26.6f, 61.5f, 8.9f, 0},
+        {74.1f, 26.6f, 84.3f, 47.2f, 1},
+        {98.5f, 23.6f, 102.0f, 0.0f, 0},
+        {114.7f, 8.9f, 122.3f, 35.4f, 1},
+        {131.2f, 11.8f, 136.0f, -17.7f, 0}};
+    outline(kFlame, sizeof(kFlame) / sizeof(Point), now, high_);
+  }
+
+  // Высота пламени в каждом столбце
+  void outline(const Point *p, int n, uint32_t now, uint8_t *out) {
+    const bool hot = mode_ == kThink;
+    const int t = now / (hot ? 22 : 40);
+    const float lift = hot ? 13 : 1;
+    float ax = 0, ay = 0, old = 0;
+    memset(out, 0, W);
+    for (int i = 0; i < n; i++) {
+      const int a = i * 19, sway = s(t + a) + s(t * 2 + a * 3) / 2, jump = s(t + a * 2 + 9) + s(t * 3 + a) / 2;  // +-96
+      const float dx = p[i].tip ? sway / 22.0f : sway / 60.0f, dy = p[i].tip ? jump / 18.0f : jump / 48.0f;
+      const float x = p[i].x + dx, y = p[i].y + lift + dy;
+      if (i) {
+        const float mx = p[i].mx + (dx + old) / 2, my = p[i].my + lift + dy / 2;
+        for (int k = 0; k <= 80; k++) {
+          const float u = k / 80.0f, A = 2 * (u - .5f) * (u - 1), B = 4 * u * (1 - u), C = 2 * u * (u - .5f);
+          const int c = lroundf(A * ax + B * mx + C * x), h = lroundf(A * ay + B * my + C * y);
+          if (c >= 0 && c < W && h > out[c]) out[c] = h > H ? H : h;
+        }
+      }
+      ax = x; ay = y; old = dx;
+    }
+  }
+
+  void fire_page(uint8_t *b, int page) {
     for (int x = 0; x < W; x++) {
-      const int wave = s(x * 3 + t) + s(x * 5 - t * 2 + 20) + s(x * 9 + t * 3) / 2;  // +-160
-      const int side = x < W / 2 ? x : W - 1 - x, arch = side < 40 ? side * 64 / 40 : 64;
-      const int h = (tall * arch / 64) * (230 + wave) / 300;
-      high_[x] = h < 2 ? 2 : h > 62 ? 62 : h;
-    }
-  }
-
-  void fire_page(uint8_t *b, int page, uint32_t now) {
-    static const uint8_t kBayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
-    const int t = now / 24;
-    for (int bit = 0; bit < 8; bit++) {
-      const int y = page * 8 + bit, up = H - 1 - y;
-      const int sway = s(up * 2 - t * 2) * up / 700;
-      for (int x = 0; x < W; x++) {
-        const int k = x + sway, h = high_[k < 0 ? 0 : k >= W ? W - 1 : k];
-        // Кончики языков редеют, внутри у самых дров тёмная сердцевина
-        const int edge = h - up, heat = edge * 16 / (h / 2 + 3);
-        if (edge > 0 && heat > kBayer[y & 3][x & 3]) b[x] |= 1 << bit;
-      }
-    }
-    // Искры
-    for (int i = 0; i < 7; i++) {
-      const int life = (now / 30 + i * 37) % 90, y = H - 14 - life * 2 / 3;
-      const int x = 22 + (i * 53 + (now / 30 + i * 37) / 90 * 29) % 84 + s(life + i * 9) / 16;
-      if (y >= 0 && y / 8 == page && life < 40 + i * 7) b[x] |= 1 << (y & 7);
-    }
-    // Дрова: тёмные, со светлым краем
-    log(b, page, 18, 47, 80);
-    log(b, page, 34, 55, 80);
-  }
-
-  void log(uint8_t *b, int page, int x0, int y0, int w) {
-    for (int y = y0; y < y0 + 9 && y < H; y++) {
-      if (y / 8 != page) continue;
-      const int in = y == y0 || y == y0 + 8 ? 2 : y == y0 + 1 || y == y0 + 7 ? 1 : 0;
-      for (int x = x0 + in; x < x0 + w - in; x++) {
-        const bool rim = y == y0 || y == y0 + 8 || x == x0 + in || x == x0 + w - in - 1;
-        const int dx = x - (x0 + w - 6), dy = y - (y0 + 4);
-        const bool ring = dx * dx + dy * dy <= 5 && dx * dx + dy * dy >= 2;
-        const bool bark = (y - y0 == 3 && (x * 7 / 9) % 11 < 6 && x < x0 + w - 14) || (y - y0 == 5 && (x + 5) % 13 < 5 && x < x0 + w - 14);
-        if (rim || ring || bark) b[x] |= 1 << (y & 7); else b[x] &= ~(1 << (y & 7));
-      }
+      for (int k = 0; k < 8; k++) if (H - 1 - page * 8 - k < high_[x]) b[x] |= 1 << k;
     }
   }
 

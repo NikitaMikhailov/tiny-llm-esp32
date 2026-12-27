@@ -32,6 +32,7 @@ int main(int argc, char **argv) {
   s.tick(t, send); assert(sent == 1024); shot(dir, "fire1");
   s.tick(t += 50, send); assert(sent == 1024);  // рано
   s.tick(t += 700, send); assert(sent > 1024); shot(dir, "fire2");
+  s.tick(t += 900, send); shot(dir, "fire3");
   const int low = lit();
   s.think(); s.tick(t += 300, send); assert(lit() > low); shot(dir, "think");
 
